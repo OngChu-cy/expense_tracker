@@ -16,7 +16,7 @@
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Total Income</p>
-                        <h3 class="text-3xl font-bold text-white mt-2">${{ number_format($totalIncome, 2) }}</h3>
+                        <h3 class="text-3xl font-bold text-white mt-2">Nu. {{ number_format($totalIncome, 2) }}</h3>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#06d6a0]/20 to-[#04b484]/20 flex items-center justify-center">
                         <i class="fas fa-arrow-up text-[#06d6a0] text-xl"></i>
@@ -35,7 +35,7 @@
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Total Expense</p>
-                        <h3 class="text-3xl font-bold text-white mt-2">${{ number_format($totalExpense, 2) }}</h3>
+                        <h3 class="text-3xl font-bold text-white mt-2">Nu. {{ number_format($totalExpense, 2) }}</h3>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#ef476f]/20 to-[#d43368]/20 flex items-center justify-center">
                         <i class="fas fa-arrow-down text-[#ef476f] text-xl"></i>
@@ -54,7 +54,7 @@
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Net Balance</p>
-                        <h3 class="text-3xl font-bold text-white mt-2">${{ number_format($netBalance, 2) }}</h3>
+                        <h3 class="text-3xl font-bold text-white mt-2">Nu. {{ number_format($netBalance, 2) }}</h3>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#4361ee]/20 to-[#3a0ca3]/20 flex items-center justify-center">
                         <i class="fas fa-balance-scale text-[#4361ee] text-xl"></i>
@@ -106,7 +106,7 @@
                                     <div class="w-3 h-3 rounded-full bg-[#06d6a0] mr-2"></div>
                                     <span class="text-white font-medium">Income</span>
                                 </div>
-                                <span class="text-[#06d6a0] font-bold">${{ number_format($totalIncome, 2) }}</span>
+                                <span class="text-[#06d6a0] font-bold">Nu. {{ number_format($totalIncome, 2) }}</span>
                             </div>
                             <div class="text-gray-400 text-sm">
                                 {{ $totalIncome + $totalExpense > 0 ? number_format(($totalIncome/($totalIncome+$totalExpense))*100, 1) : 0 }}% of total
@@ -120,7 +120,7 @@
                                     <div class="w-3 h-3 rounded-full bg-[#ef476f] mr-2"></div>
                                     <span class="text-white font-medium">Expense</span>
                                 </div>
-                                <span class="text-[#ef476f] font-bold">${{ number_format($totalExpense, 2) }}</span>
+                                <span class="text-[#ef476f] font-bold">Nu. {{ number_format($totalExpense, 2) }}</span>
                             </div>
                             <div class="text-gray-400 text-sm">
                                 {{ $totalIncome + $totalExpense > 0 ? number_format(($totalExpense/($totalIncome+$totalExpense))*100, 1) : 0 }}% of total
@@ -218,14 +218,14 @@
                             }
                             const value = context.parsed;
                             const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                            label += '$' + value.toFixed(2) + ` (${percentage}%)`;
+                            label += 'Nu. ' + value.toFixed(2) + ` (${percentage}%)`;
                             return label;
                         }
                     },
-                    backgroundColor: 'rg(26, 26, 46, 0.9)',
+                    backgroundColor: 'rgba(26, 26, 46, 0.9)',
                     titleColor: '#fff',
                     bodyColor: '#fff',
-                    borderColor: 'rg(255, 255, 255, 0.1)',
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
                     borderWidth: 1
                 }
             },

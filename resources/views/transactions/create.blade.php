@@ -72,7 +72,7 @@
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                            <span class="text-gray-400 text-lg">$</span>
+                            <span class="text-gray-400 text-lg">Nu.</span>
                         </div>
                         <input type="number" 
                                id="amount" 

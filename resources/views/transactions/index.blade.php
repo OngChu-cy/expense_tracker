@@ -10,11 +10,21 @@
                     <h1 class="text-3xl font-bold text-white font-['Manrope']">Transactions</h1>
                     <p class="text-gray-400">View and manage your financial transactions</p>
                 </div>
-                <a href="{{ route('Create Transaction') }}" 
-                   class="px-4 py-2 bg-gradient-to-r from-[#4361ee] to-[#3a0ca3] text-white rounded-xl font-medium hover:shadow-lg hover:shadow-[#4361ee]/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center group">
-                    <i class="fas fa-plus-circle mr-2 group-hover:scale-110 transition-transform"></i>
-                    New Transaction
-                </a>
+                <div class="flex items-center space-x-3">
+                    <!-- Export PDF Button -->
+                    <a href="{{ route('transactions.exportPdf') }}{{ request()->hasAny(['category', 'date_from', 'date_to', 'type']) ? '?' . http_build_query(request()->only(['category', 'date_from', 'date_to', 'type'])) : '' }}" 
+                       class="px-4 py-2 bg-gradient-to-r from-[#06d6a0] to-[#04b484] text-white rounded-xl font-medium hover:shadow-lg hover:shadow-[#06d6a0]/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center group">
+                        <i class="fas fa-file-pdf mr-2 group-hover:scale-110 transition-transform"></i>
+                        Export PDF
+                    </a>
+                    
+                    <!-- New Transaction Button -->
+                    <a href="{{ route('Create Transaction') }}" 
+                       class="px-4 py-2 bg-gradient-to-r from-[#4361ee] to-[#3a0ca3] text-white rounded-xl font-medium hover:shadow-lg hover:shadow-[#4361ee]/20 transition-all duration-300 transform hover:-translate-y-1 flex items-center group">
+                        <i class="fas fa-plus-circle mr-2 group-hover:scale-110 transition-transform"></i>
+                        New Transaction
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -129,7 +139,7 @@
                             </th>
                             <th class="py-4 px-6 text-left">
                                 <div class="flex items-center text-gray-300 font-medium uppercase tracking-wider text-sm">
-                                    <i class="fas fa-dollar-sign mr-2"></i>
+                                    <i class="fas fa-wallet mr-2"></i>
                                     Amount
                                 </div>
                             </th>
@@ -199,7 +209,11 @@
                             <!-- Amount -->
                             <td class="py-4 px-6">
                                 <div class="text-lg font-bold {{ $transaction->type == 'income' ? 'text-[#06d6a0]' : 'text-[#ef476f]' }}">
-                                    @if($transaction->type == 'income')+@else-@endif${{ number_format($transaction->amount, 2) }}
+                                    @if($transaction->type == 'income')
+                                    +Nu. {{ number_format($transaction->amount, 2) }}
+                                    @else
+                                    -Nu. {{ number_format($transaction->amount, 2) }}
+                                    @endif
                                 </div>
                             </td>
                             
@@ -312,65 +326,8 @@
             @endif
         </div>
 
-        <!-- Summary Stats -->
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Total Income -->
-            <div class="bg-gradient-to-br from-[#1a1a2e] to-[#0f1020] border border-[#06d6a0]/20 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Filtered Income</p>
-                        <h3 class="text-2xl font-bold text-white mt-2">${{ number_format($filteredIncome ?? 0, 2) }}</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#06d6a0]/20 to-[#04b484]/20 flex items-center justify-center">
-                        <i class="fas fa-arrow-up text-[#06d6a0] text-xl"></i>
-                    </div>
-                </div>
-                <div class="pt-4 border-t border-white/5">
-                    <p class="text-[#06d6a0] text-sm flex items-center">
-                        <i class="fas fa-chart-line mr-2"></i>
-                        {{ $transactions->where('type', 'income')->count() }} income transactions
-                    </p>
-                </div>
-            </div>
+        <!-- Summary Stats (Removed as requested) -->
 
-            <!-- Total Expense -->
-            <div class="bg-gradient-to-br from-[#1a1a2e] to-[#0f1020] border border-[#ef476f]/20 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Filtered Expense</p>
-                        <h3 class="text-2xl font-bold text-white mt-2">${{ number_format($filteredExpense ?? 0, 2) }}</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#ef476f]/20 to-[#d43368]/20 flex items-center justify-center">
-                        <i class="fas fa-arrow-down text-[#ef476f] text-xl"></i>
-                    </div>
-                </div>
-                <div class="pt-4 border-t border-white/5">
-                    <p class="text-[#ef476f] text-sm flex items-center">
-                        <i class="fas fa-chart-line mr-2"></i>
-                        {{ $transactions->where('type', 'expense')->count() }} expense transactions
-                    </p>
-                </div>
-            </div>
-
-            <!-- Net Balance -->
-            <div class="bg-gradient-to-br from-[#1a1a2e] to-[#0f1020] border border-[#4361ee]/20 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <p class="text-gray-400 text-sm font-medium uppercase tracking-wider">Filtered Net</p>
-                        <h3 class="text-2xl font-bold text-white mt-2">${{ number_format(($filteredIncome ?? 0) - ($filteredExpense ?? 0), 2) }}</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#4361ee]/20 to-[#3a0ca3]/20 flex items-center justify-center">
-                        <i class="fas fa-balance-scale text-[#4361ee] text-xl"></i>
-                    </div>
-                </div>
-                <div class="pt-4 border-t border-white/5">
-                    <p class="text-gray-400 text-sm flex items-center">
-                        <i class="fas fa-info-circle mr-2"></i>
-                        Based on current filters
-                    </p>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -445,34 +402,6 @@
         
         dateFromInput.parentElement.parentElement.appendChild(dateRangeContainer);
         
-        // Add export functionality
-        const exportButton = document.createElement('button');
-        exportButton.type = 'button';
-        exportButton.innerHTML = '<i class="fas fa-file-export mr-2"></i> Export';
-        exportButton.className = 'px-4 py-2 border border-white/10 text-gray-300 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all duration-300 flex items-center group ml-auto';
-        exportButton.addEventListener('click', function() {
-            // Create export URL with current filters
-            const params = new URLSearchParams(window.location.search);
-            params.set('export', 'csv');
-            window.location.href = '{{ route('transactions.index') }}?' + params.toString();
-        });
-        
-        document.querySelector('.flex-1').parentElement.appendChild(exportButton);
-        
-        // Row hover effects
-        const tableRows = document.querySelectorAll('tbody tr');
-        tableRows.forEach(row => {
-            row.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-1px)';
-                this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
-            });
-            
-            row.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-                this.style.boxShadow = 'none';
-            });
-        });
-        
         // Category autocomplete for filter
         const categories = @json($categories ?? []);
         if (categories.length > 0) {
@@ -494,6 +423,23 @@
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Filtering...';
             submitBtn.disabled = true;
         });
+        
+        // Export PDF with current filters
+        const exportPdfBtn = document.querySelector('a[href*="export-pdf"]');
+        if (exportPdfBtn) {
+            exportPdfBtn.addEventListener('click', function(e) {
+                // Add loading state
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating PDF...';
+                this.classList.add('opacity-75', 'cursor-not-allowed');
+                
+                // Re-enable after 3 seconds (in case download fails)
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.classList.remove('opacity-75', 'cursor-not-allowed');
+                }, 3000);
+            });
+        }
     });
 </script>
 
@@ -580,6 +526,17 @@
         
         table {
             min-width: 800px;
+        }
+        
+        .flex.items-center.space-x-3 {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+        
+        .flex.items-center.space-x-3 a {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>

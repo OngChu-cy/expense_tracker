@@ -41,7 +41,18 @@ class TransactionController extends Controller
             $expenseData[] = $expense[$label] ?? 0;
         }
 
-        return view('dashboard', compact('totalIncome', 'totalExpense', 'netBalance', 'labels', 'incomeData', 'expenseData'));
+        // Add currency symbol
+        $currencySymbol = 'Nu';
+
+        return view('dashboard', compact(
+            'totalIncome', 
+            'totalExpense', 
+            'netBalance', 
+            'labels', 
+            'incomeData', 
+            'expenseData',
+            'currencySymbol'
+        ));
     }
 
     // Transaction listing
@@ -65,12 +76,17 @@ class TransactionController extends Controller
         }
         
         $transactions = $query->latest()->paginate(10);
-        return view('transactions.index', compact('transactions'));
+        
+        // Add currency symbol
+        $currencySymbol = 'Nu';
+        
+        return view('transactions.index', compact('transactions', 'currencySymbol'));
     }
 
     public function create()
     {
-        return view('transactions.create');
+        $currencySymbol = 'Nu';
+        return view('transactions.create', compact('currencySymbol'));
     }
 
     public function store(Request $request)
@@ -92,7 +108,8 @@ class TransactionController extends Controller
     public function edit($id)
     {
         $transaction = Transaction::where('user_id', auth()->id())->findOrFail($id);
-        return view('transactions.edit', compact('transaction'));
+        $currencySymbol = 'Nu';
+        return view('transactions.edit', compact('transaction', 'currencySymbol'));
     }
 
     // UPDATE - Process edit form
@@ -164,19 +181,60 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function exportPdf(Request $request)
-    {
-        $query = Transaction::where('user_id', auth()->id());
-        if ($request->filled('category')) {
-            $query->where('category', $request->category);
-        }
-        $transactions = $query->get();
-
-        $pdf = Pdf::loadView('transactions.pdf', [
-            'transactions' => $transactions,
-            'user' => auth()->user(),
-            'generated_at' => now(),
-        ]);
-        return $pdf->download('transactions.pdf');
+public function exportPdf(Request $request)
+{
+    $query = Transaction::where('user_id', auth()->id());
+    
+    // Apply the same filters as the index page
+    if ($request->filled('category')) {
+        $query->where('category', 'like', '%' . $request->input('category') . '%');
     }
+    
+    if ($request->filled('date_from')) {
+        $query->where('date', '>=', $request->input('date_from'));
+    }
+    
+    if ($request->filled('date_to')) {
+        $query->where('date', '<=', $request->input('date_to'));
+    }
+    
+    if ($request->filled('type')) {
+        $query->where('type', $request->input('type'));
+    }
+    
+    $transactions = $query->orderBy('date', 'desc')->get();
+
+    // Add currency symbol for PDF
+    $currencySymbol = 'Nu.';
+
+    $pdf = Pdf::loadView('transactions.pdf', [
+        'transactions' => $transactions,
+        'user' => auth()->user(),
+        'generated_at' => now(),
+        'currencySymbol' => $currencySymbol
+    ]);
+    
+    // Create a descriptive filename
+    $filename = 'transactions-';
+    
+    if ($request->filled('date_from') && $request->filled('date_to')) {
+        $filename .= $request->input('date_from') . '-to-' . $request->input('date_to') . '-';
+    } elseif ($request->filled('date_from')) {
+        $filename .= 'from-' . $request->input('date_from') . '-';
+    } elseif ($request->filled('date_to')) {
+        $filename .= 'to-' . $request->input('date_to') . '-';
+    }
+    
+    if ($request->filled('category')) {
+        $filename .= strtolower($request->input('category')) . '-';
+    }
+    
+    if ($request->filled('type')) {
+        $filename .= $request->input('type') . '-';
+    }
+    
+    $filename .= now()->format('Y-m-d') . '.pdf';
+    
+    return $pdf->download($filename);
+}
 }
